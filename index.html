@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>SLOP KART</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23fff' d='M0 0h8v8H0z'/%3E%3Cpath fill='%23180b36' d='M0 0h2v2H0zM4 0h2v2H4zM2 2h2v2H2zM6 2h2v2H6zM0 4h2v2H0zM4 4h2v2H4zM2 6h2v2H2zM6 6h2v2H6z'/%3E%3C/svg%3E">
+<!-- Anyone can read this file: it holds no name, no face and no picture, only the password's box (spec H9). Everything else is locked. -->
+<style>
+  :root { --night: #180b36; --panel: #251350; --line: #4a2f8c; --ink: #fff; --soft: #c9b8ea; --flag: #ffd21f; --bad: #ff9c94; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { background: var(--night); color: var(--ink); font: 18px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overflow: hidden; }
+  .screen { position: fixed; inset: 0; display: none; place-items: center; padding: 24px; overflow: auto;
+    background: radial-gradient(120% 90% at 50% 0%, #4a1fa8 0%, #2a1065 45%, var(--night) 100%); }
+  .screen.on { display: grid; }
+  .screen::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 24px; background: repeating-conic-gradient(#17102b 0 25%, #fff 0 50%) 0 0 / 24px 24px; }
+  .card { width: min(100%, 520px); text-align: center; display: grid; gap: 20px; justify-items: center; }
+  h1 { font: 900 clamp(44px, 11vw, 84px)/.95 "Arial Black", Impact, "Segoe UI Black", sans-serif; letter-spacing: -.02em; color: var(--flag);
+    text-shadow: 0 3px 0 #c2410c, 0 6px 0 #180b36; transform: rotate(-3deg); }
+  p { color: var(--soft); max-width: 44ch; }
+  p.big { color: var(--ink); font-size: 22px; font-weight: 600; }
+  p.bad { color: var(--bad); font-weight: 600; min-height: 1.5em; }
+  input[type=password], button { font: inherit; border-radius: 10px; padding: 12px 18px; }
+  input[type=password] { width: 230px; background: #fff; color: #180b36; border: 3px solid var(--line); text-align: center; }
+  button { background: var(--flag); color: #180b36; font-weight: 800; border: 0; cursor: pointer; }
+  button:hover { background: #ffe26a; }
+  button.plain { background: none; color: var(--soft); text-decoration: underline; font-weight: 600; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  form { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .bar { width: min(100%, 420px); height: 16px; border-radius: 9px; background: var(--night); border: 2px solid var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff3b5c, #ff9a1f, #ffe03a, #35cf6b, #2aa9ff, #9b4dff); transform-origin: left; transform: scaleX(0); }
+  #drop { width: 100%; padding: 26px 20px; border: 3px dashed var(--line); border-radius: 16px; background: var(--panel); display: grid; gap: 14px; justify-items: center; }
+  #drop.over { border-color: var(--flag); }
+  #game { position: fixed; inset: 0; background: #000; display: none; }
+  #game.on { display: block; }
+  .sk-prompt { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(24, 11, 54, .8); }
+  .sk-prompt-panel { max-width: 440px; padding: 26px; border-radius: 16px; background: var(--panel); border: 2px solid var(--line); text-align: center; display: grid; gap: 16px; }
+  .sk-prompt-panel p { color: var(--ink); white-space: pre-line; }
+  canvas { display: block; width: 100%; height: 100%; } #canvas:focus-visible { outline: none; }
+  #hint { position: absolute; color: #fff; font-size: 16px; transition: opacity .6s; user-select: none; }
+  #hint.side { right: 0; top: 0; bottom: 0; display: grid; align-content: center; justify-items: start; gap: 14px; }
+  #hint.foot { left: 0; bottom: 0; height: 92px; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 8px 22px; }
+  #hint div, #keys div { display: flex; align-items: center; gap: 10px; }
+  #hint span { display: inline-flex; gap: 4px; } #hint.side span { min-width: 3.9em; flex-wrap: wrap; max-width: 5em; }
+  #hint b, #keys b { font-weight: 600; white-space: nowrap; } #hint em { font-style: normal; white-space: nowrap; } #hint small { color: #b9a9dc; font-size: .82em; }
+  #hint.foot small { display: inline-flex; gap: 1.2em; }
+  #hint.side small { margin-top: 18px; display: grid; gap: 8px; justify-items: start; }
+  kbd { display: inline-block; min-width: 30px; padding: 3px 8px; border-radius: 7px; background: #2c1a5e; border: 1px solid #6b4fc0; border-bottom-width: 3px; color: #fff; font: 600 15px/1.35 "Segoe UI", system-ui, sans-serif; text-align: center; }
+  #hint kbd { font-size: .94em; min-width: 2em; padding: .2em .5em; }
+  #hint .you { color: var(--mine); font-weight: 700; font-size: 1.15em; }
+  #hint small kbd { min-width: 1.8em; padding: .1em .45em; margin-right: .5em; }
+  #keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 26px; width: 100%; margin-top: 8px; font-size: 19px; }
+  #keys div { justify-content: start; } #keys span { display: inline-flex; gap: 4px; } #keys kbd { font-size: 19px; min-width: 38px; }
+</style>
+</head>
+<body>
+<main>
+  <section class="screen" id="s-password"><div class="card"><h1>SLOP KART</h1><p class="big">Type the password.</p>
+    <form id="ask"><input type="password" id="word" aria-label="Password" autocomplete="current-password" autocapitalize="off" spellcheck="false"><button>Play</button></form>
+    <p class="bad" id="wrong" role="alert"></p></div></section>
+  <section class="screen" id="s-loading"><div class="card"><h1>SLOP KART</h1><p class="big" id="loading" role="status">Loading the game…</p><div class="bar"><i id="loadbar"></i></div></div></section>
+  <section class="screen" id="s-phone"><div class="card"><h1>SLOP KART</h1><p class="big">Slop Kart is made for computers.</p><button id="anyway">Try anyway</button></div></section>
+  <section class="screen" id="s-cant"><div class="card"><h1>SLOP KART</h1><p class="big">This browser can't run the game.</p><p>Try Chrome, Edge or Firefox on a computer.</p></div></section>
+</main>
+<script>
+"use strict";
+// Firefox keeps a page with a game in its memory when it is loaded again, about 1 GB each time (26 Dec). So there it goes by a door that lets go of it all: "?air" in
+// coi-serviceworker.js. anew() is for our own ways back; F5 is caught here.
+const door = /Firefox\//.test(navigator.userAgent) && !!navigator.serviceWorker?.controller, anew = () => door ? location.replace("?air") : location.reload();
+const f5 = door && self.crossOriginIsolated && performance.getEntriesByType("navigation")[0]?.type === "reload";
+const moving = f5 || (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
+if (moving) location.replace(f5 ? "?air" : "https:" + location.href.slice(5));
+const SITE = { version: "f7636c76ea", salt: "630b656dd9ed138f6d8279b73a499d25" };
+const el = id => document.getElementById(id);
+const show = name => { for (const s of document.querySelectorAll(".screen")) s.classList.toggle("on", s.id === "s-" + name); if (el("game")) el("game").classList.toggle("on", name === "game"); };
+
+// What this browser remembers for us: the finished key, never the password (H10).
+const store = (mode, act) => new Promise((yes, no) => {
+  const o = indexedDB.open("slopkart", 1);
+  o.onupgradeneeded = () => o.result.createObjectStore("kept");
+  o.onerror = () => no(o.error);
+  o.onsuccess = () => { const t = o.result.transaction("kept", mode), r = act(t.objectStore("kept")); t.oncomplete = () => { o.result.close(); yes(r.result); }; t.onerror = t.onabort = () => { o.result.close(); no(t.error); }; };
+});
+
+// Every file is locked with AES-GCM under a key made from the password (H9): 12 bytes that differ for each file, then the locked rest.
+const unlock = (key, bytes) => crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(bytes, 0, 12) }, key, new Uint8Array(bytes, 12));
+const unpack = bytes => new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+const file = n => new URL("game-" + SITE.version + "-" + n + ".bin", location.href).href;
+async function keyFrom(word) {
+  const raw = await crypto.subtle.importKey("raw", new TextEncoder().encode(word.trim().toUpperCase()), "PBKDF2", false, ["deriveKey"]);
+  const salt = Uint8Array.from(SITE.salt.match(/../g), h => parseInt(h, 16));
+  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 600000 }, raw, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+}
+
+// A file that is gone altogether: there is a newer version of the site, and this page is an old copy that the browser kept.
+async function newer(status) {
+  if (status !== 404 || (await fetch(location.href, { cache: "reload" }).then(x => x.text())).includes(SITE.version)) return;
+  location.reload();
+  await new Promise(() => 0);
+}
+
+// One file over the line, whole or not at all. Nothing for 20 seconds: the line is dead, not slow.
+async function whole(url, again, tick) {
+  const stop = new AbortController(); let quiet;
+  const wait = () => { clearTimeout(quiet); quiet = setTimeout(() => stop.abort(), 20000); };
+  wait();
+  try {
+    const r = await fetch(url, { cache: again ? "reload" : "default", signal: stop.signal });
+    if (!r.ok) { await newer(r.status); throw new Error("answer " + r.status); }
+    const parts = [], from = r.body.getReader();
+    for (;;) { const { done, value } = await from.read(); if (done) break; parts.push(value); wait(); if (tick) tick(value.length); }
+    return await new Blob(parts).arrayBuffer();
+  } finally { clearTimeout(quiet); }
+}
+
+// And again, for as long as it takes.
+async function bring(n) {
+  for (let go = 0; ; go++) {
+    try { return await whole(file(n), go); } catch (e) {}
+    if (!document.querySelector(".screen.on")) show("loading");
+    el("loading").textContent = el("wrong").textContent = "The line is down. Trying again…";
+    await new Promise(r => setTimeout(r, Math.min(10000, 1000 * 2 ** go)));
+    el("loading").textContent = "Loading the game…"; el("wrong").textContent = "";
+  }
+}
+
+let first;                                                            // number 0, a small list of the others: it opens, or the password is wrong
+async function enter(key) {
+  first = first || await bring(0);
+  let list;
+  try { list = await unlock(key, first); } catch (e) { return false; }
+  list = JSON.parse(new TextDecoder().decode(await unpack(list)));
+  show("loading");
+  const code = await unpack(await unlock(key, await bring(list.app)));
+  const s = document.createElement("script");
+  s.src = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+  s.onload = () => window.slopkart({ key, list, file, unlock, unpack, show, el, whole, version: SITE.version });
+  document.head.append(s);
+  return true;
+}
+
+async function begin() {
+  const old = await store("readonly", s => s.get("key " + SITE.salt)).catch(() => null);
+  if (old && await enter(old)) return;
+  show("password"); el("word").focus();
+  el("ask").onsubmit = async e => {
+    e.preventDefault();
+    const button = el("ask").querySelector("button"); button.disabled = true; el("wrong").textContent = "";
+    try {
+      const key = await keyFrom(el("word").value);
+      if (await enter(key)) store("readwrite", s => s.put(key, "key " + SITE.salt)).catch(() => 0);
+      else { el("wrong").textContent = "That's not it. Try again."; el("word").select(); }
+    } catch (err) { el("wrong").textContent = "Something went wrong. Reload the page and try again."; }
+    button.disabled = false;
+  };
+}
+
+const can = () => window.isSecureContext && window.crossOriginIsolated && window.SharedArrayBuffer && window.WebAssembly && window.DecompressionStream && window.indexedDB && document.createElement("canvas").getContext("webgl2");
+const phone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && !matchMedia("(any-pointer: fine)").matches);
+function look() {
+  if (window.crossOriginIsolated || !navigator.serviceWorker) return can() ? begin() : show("cant");
+  setTimeout(() => can() ? begin() : show("cant"), 8000);              // the page comes back by itself once, with the headers the game needs (H4)
+}
+if (moving) {} else if (phone) { show("phone"); el("anyway").onclick = look; } else look();
+</script>
+<script src="coi-serviceworker.js"></script>
+</body>
+</html>
